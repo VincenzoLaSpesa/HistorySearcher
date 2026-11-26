@@ -1,14 +1,12 @@
-# HistorySearch (Modern C++20)
+# HistorySearch
 
-A high-performance, cross-platform CLI tool built with modern C++20 to **interactively search your command history** from a compiled database using fzf-style fuzzy matching.
+A cross-platform CLI tool for interactively search your command history from a compiled database using fzf-style fuzzy matching.
 
-HistorySearch allows you to quickly locate and reuse past commands with real-time fuzzy matching that prioritizes frequently used and recently executed commands. It also includes built-in tools to **compile your shell history into an indexed database** and **prune sensitive or unwanted commands** using configurable pattern rules.
-
----
+HistorySearch allows you to _quickly locate and reuse past commands with real-time fuzzy matching_ that prioritizes frequently used and recently executed commands. It also includes built-in tools to _compile your shell history into an indexed database_ and _prune sensitive or unwanted commands_ using configurable pattern rules.
 
 ## Key Features
 
-### 🔍 Interactive History Search (Primary Feature)
+### Interactive History Search
 - **Interactive TUI**: Real-time fuzzy finder powered by [FTXUI](https://github.com/ArthurSonzogni/FTXUI) with an fzf-style layout (search prompt at the bottom, top matches closest to the prompt).
 - **Intelligent Ranking**:
   - Subsequence fuzzy matching with smart casing (case-insensitive by default; case-sensitive if uppercase characters are typed).
@@ -20,7 +18,7 @@ HistorySearch allows you to quickly locate and reuse past commands with real-tim
 - **Alternate Screen Buffer**: Uses terminal alternate screen buffer via FTXUI to cleanly restore your console state upon exit.
 - **Scriptable / Non-Interactive Mode**: Query commands non-interactively via `-s` / `--string` for scripts and automated testing.
 
-### 🧹 Database Compilation & History Cleaning (Supporting Feature)
+### Database Compilation & History Cleaning (Supporting Feature)
 - **Database Generation**: Compile raw PowerShell or shell history into an indexed CSV database (`hits;last_seen;command`) for searching.
 - **Sensitive Data & Noise Filtering**: Prune passwords, API tokens, connection strings, or repetitive commands before database compilation using `patterns.txt`.
 - **Pattern Matching Rules**:
@@ -29,12 +27,13 @@ HistorySearch allows you to quickly locate and reuse past commands with real-tim
   - `r <regex>`: Regular expression match (supports `(?i)` case-insensitive prefix).
 - **Automated Backup**: Generates `.bak` safety copies before modifying existing files.
 
----
-
 ## Architecture & Design
+The tool is written in modern C++, it uses [FTXUI](https://github.com/ArthurSonzogni/FTXUI) for handling the TUI and taywee_args for the args parsing.
+[xmake](https://xmake.io/) is used for handling the build and the dependencies.
 
-- **Language Standard**: Modern C++20 (`std::string_view`, `std::filesystem`, concepts, regex).
-- **Header-Only Core**:
+
+
+### Code structure
   - `include/Helpers.hpp`: String utilities, CSV escaping/unescaping.
   - `include/Dataset.hpp`: High-performance in-memory frequency map, serialization, CSV loading.
   - `include/FuzzyMatcher.hpp`: Scoring and ranking engine.
@@ -42,10 +41,6 @@ HistorySearch allows you to quickly locate and reuse past commands with real-tim
   - `include/Cleaner.hpp`: File backup, OS-specific history path resolution, history cleaning.
   - `include/MatchOptions.hpp`: Match query and dataset path options.
   - `include/Gui/MatchRunner.hpp`: Interactive FTXUI interface and non-interactive query runner (in `HistorySearch::Gui` namespace).
-- **CLI Parsing**: [taywee/args](https://github.com/Taywee/args) for robust GNU/POSIX-compliant command line options and subcommands.
-- **Build System**: [xmake](https://xmake.io/) for cross-platform builds across Windows and Linux.
-
----
 
 ## Building
 
@@ -85,8 +80,7 @@ xmake run test_history_search
 
 ### Generating Visual Studio Solution (Windows)
 
-Generate a Visual Studio solution:
-```cmd
+```powershell
 cd cpp
 xmake project -k vsxmake
 ```
@@ -146,15 +140,17 @@ HistorySearch match dataset.csv -s "git status"
 ```
 
 #### TUI Keyboard Shortcuts
-| Key | Action |
-|---|---|
-| `Type` | Fuzzy search history in real-time |
-| `Enter` | Select highlighted command and print to `stdout` |
-| `Esc` | Cancel and exit |
-| `Up` / `Down` | Navigate through matched commands |
-| `Ctrl+P` / `Ctrl+N` | Navigate previous / next command |
-| `PageUp` / `PageDown` | Scroll through commands by page |
-| `F1` | Show / hide help dialog |
+
+```
+F1           Show / hide this help dialog                                                           
+Enter        Select highlighted command and print to stdout                                         
+Esc          Cancel and exit                                                                        
+Up / Down    Navigate through matched commands                                                      
+Ctrl+P / N   Navigate previous / next command                                                       
+PageUp / Dn  Scroll through commands by page                                                        
+Ctrl+Right   Select (put the current search string to the stack, search the currently selected item)
+Ctrl+Left    Deselect (return to the previous search string)                                        
+```
 
 ### 2. History Cleaning & Database Generation (`clean`)
 
@@ -186,3 +182,7 @@ HistorySearch clean -c patterns.txt
 - **Linux**:
   - Automatically resolves bash history from `~/.bash_history` (or `$HISTFILE`).
 - Fully standard POSIX terminal support through FTXUI.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
