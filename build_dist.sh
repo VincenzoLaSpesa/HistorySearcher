@@ -103,8 +103,11 @@ echo ">>> Compiling HistorySearch (optimized release)..."
 xmake build -y HistorySearch
 
 # Locate output binary
-TARGET_BIN=$(find "${SCRIPT_DIR}/build/linux" -type f -name "HistorySearch" 2>/dev/null | grep -i "release" | head -n 1 || true)
-if [[ -z "${TARGET_BIN}" ]]; then
+TARGET_BIN=$(xmake show -t HistorySearch 2>/dev/null | grep -i "targetfile:" | awk '{print $2}' || true)
+if [[ -z "${TARGET_BIN}" || ! -f "${TARGET_BIN}" ]]; then
+    TARGET_BIN=$(find "${SCRIPT_DIR}/build/linux" -type f -name "HistorySearch" 2>/dev/null | grep -i "release" | head -n 1 || true)
+fi
+if [[ -z "${TARGET_BIN}" || ! -f "${TARGET_BIN}" ]]; then
     TARGET_BIN=$(find "${SCRIPT_DIR}/build" -type f -name "HistorySearch" 2>/dev/null | head -n 1 || true)
 fi
 

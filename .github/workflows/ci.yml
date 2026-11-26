@@ -1,0 +1,32 @@
+name: CI (Linux Tests)
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  test-linux:
+    name: Build & Test (Linux)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Compile
+        run: |
+          xmake build -y HistorySearch
+          xmake build -y test_history_search
+
+      - name: Run unit tests
+        run: |
+          xmake run test_history_search

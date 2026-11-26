@@ -1,0 +1,58 @@
+name: Build Executable Artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  build-linux:
+    name: Build Linux Executable
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Run tests and build Linux distribution
+        run: |
+          chmod +x ./build_dist.sh
+          ./build_dist.sh --test
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HistorySearch-linux-x64
+          path: dist/
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows Executable
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Run tests and build Windows distribution
+        shell: pwsh
+        run: |
+          .\build_dist.ps1 -RunTests
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HistorySearch-windows-x64
+          path: dist/
+          if-no-files-found: error
