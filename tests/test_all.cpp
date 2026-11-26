@@ -263,7 +263,7 @@ void TestMatchRunnerNonInteractive() {
 int main() {
     try {
         std::cout << "========================================" << std::endl;
-        std::cout << "Running HistorySearch Modern C++ Tests" << std::endl;
+        std::cout << "Running HistorySearch Tests" << std::endl;
         std::cout << "========================================" << std::endl;
 
         TestHistoryPattern();

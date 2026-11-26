@@ -143,7 +143,23 @@ int main(int argc, char** argv) {
         opts.DatasetPath = matchDataset;
         opts.Query = matchQuery;
 
-        return MatchRunner::Run(opts);
+        const auto r= MatchRunner::Run(opts);
+        if(r>0)
+        {   // print a better error if we feed the engine with something that doesn't look like a csv file
+            std::ifstream f(matchDataset);
+            std::string line;
+            uint8_t enough = 10;
+            while (std::getline(f, line) && --enough > 1)
+            {
+                auto count = std::ranges::count(line, ';');
+                if ((int)count < 2)
+                {
+                    std::cerr << "Error: The Dataset format is not recognized.\n";
+                    return r;
+                }
+            }
+        }
+        return r;
     }
 
     std::cerr << "Error: No command specified. Use 'HistorySearch --help' for details.\n";
