@@ -132,6 +132,13 @@ int main(int argc, char** argv) {
             std::cerr << "Error: Dataset CSV path is required.\n";
             return 1;
         }
+        {
+            std::ifstream f(matchDataset);
+            if (!f.good()) {
+                std::cerr << "Error: Dataset CSV path is not readable.\n";
+                return 1;
+            }
+        }
 
         opts.DatasetPath = matchDataset;
         opts.Query = matchQuery;

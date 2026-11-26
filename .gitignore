@@ -1,0 +1,20 @@
+# Build and cache
+.xmake/
+build/
+dist/
+
+# Visual Studio Generated Solutions
+vsxmake*/
+*.sln
+*.vcxproj
+*.vcxproj.*
+
+# Editor & OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+
+# Temporary & backup
+*.bak
+*.tmp

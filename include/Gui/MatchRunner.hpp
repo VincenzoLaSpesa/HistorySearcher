@@ -17,19 +17,6 @@ namespace HistorySearch::Gui {
 
 class MatchRunner {
 public:
-    static constexpr const char* HelpPlaceholderText =
-        "HistorySearch Help\n"
-        "==================\n"
-        "[Placeholder Help Text]\n\n"
-        "Keyboard Shortcuts:\n"
-        "  F1          Show / hide this help dialog\n"
-        "  Enter       Select highlighted command and print to stdout\n"
-        "  Esc         Cancel and exit\n"
-        "  Up / Down   Navigate through matched commands\n"
-        "  Ctrl+P / N  Navigate previous / next command\n"
-        "  PageUp / Dn Scroll through commands by page\n\n"
-        "Type to fuzzy search your command history.";
-
     static inline int Run(
         const MatchOptions& options,
         std::ostream* outWriter = nullptr,
@@ -83,6 +70,7 @@ public:
         std::string query;
         std::string last_query = "\xff"; // force initial update
         std::vector<Entry> current_matches;
+        std::queue<std::string> query_stack;
         int selected_index = 0;
         int top_item = 0;
         bool show_help = false;
@@ -160,6 +148,25 @@ public:
                 return true;
             }
 
+            if (event == Event::ArrowRightCtrl) {
+                if (!current_matches.empty() && selected_index >= 0 && selected_index < static_cast<int>(current_matches.size())) {
+                    query = current_matches[selected_index].command;
+                }
+                if(last_query.size()>0 && last_query.compare(query) !=0)
+                    query_stack.push(last_query);
+                return true;
+            }
+
+            if (event == Event::ArrowLeftCtrl) { 
+                if(!query_stack.empty())
+                {
+                    query = query_stack.front();
+                    query_stack.pop();
+                }
+                return true;
+            }
+
+
             return false;
         });
 
@@ -209,12 +216,15 @@ public:
             std::string count_str = std::to_string(current_matches.size()) + "/" +
                                     std::to_string(entries.size()) + " entries  (F1: Help)";
 
+            const std::string prompt = query_stack.size() > 0 ? std::to_string(query_stack.size())+"> " : "> ";
+            
+            
             auto main_view = vbox({
                 vbox(std::move(list_elements)) | flex,
                 text(count_str) | color(Color::GrayDark),
                 separator(),
                 hbox({
-                    text("> ") | bold | color(Color::CyanLight),
+                    text(prompt) | bold | color(Color::CyanLight),
                     search_input->Render() | color(Color::White) | flex
                 })
             }) | border | color(Color::GrayLight);
@@ -224,12 +234,14 @@ public:
                     text("HistorySearch Help") | bold | center,
                     separator(),
                     text("Keyboard Shortcuts:") | bold,
-                    text("  F1          Show / hide this help dialog"),
-                    text("  Enter       Select highlighted command and print to stdout"),
-                    text("  Esc         Cancel and exit"),
-                    text("  Up / Down   Navigate through matched commands"),
-                    text("  Ctrl+P / N  Navigate previous / next command"),
-                    text("  PageUp / Dn Scroll through commands by page"),
+                    text("  F1           Show / hide this help dialog"),
+                    text("  Enter        Select highlighted command and print to stdout"),
+                    text("  Esc          Cancel and exit"),
+                    text("  Up / Down    Navigate through matched commands"),
+                    text("  Ctrl+P / N   Navigate previous / next command"),
+                    text("  PageUp / Dn  Scroll through commands by page"),
+                    text("  Ctrl+Right   Select (put the current search string to the stack, search the currently selected item)"),
+                    text("  Ctrl+Left    Deselect (return to the previous search string)"),
                     separator(),
                     text("Press Enter, Esc, or F1 to close") | center | color(Color::GrayLight)
                 }) | border | bgcolor(Color::Black) | color(Color::White) | center;

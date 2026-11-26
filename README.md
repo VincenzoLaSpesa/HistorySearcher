@@ -51,8 +51,6 @@ HistorySearch allows you to quickly locate and reuse past commands with real-tim
 
 ### Requirements
 - **C++20 Compiler**:
-  - Windows: MSVC 2022+ or Clang/LLVM
-  - Linux: GCC 11+ or Clang 13+
 - **xmake**: Installed and available in PATH (`https://xmake.io`)
 
 ### Building with xmake
@@ -87,28 +85,11 @@ xmake run test_history_search
 
 ### Generating Visual Studio Solution (Windows)
 
-Generate a Visual Studio 2022 solution with full IntelliSense, header browsing, and debugging:
+Generate a Visual Studio solution:
 ```cmd
 cd cpp
-xmake project -k vsxmake -y
+xmake project -k vsxmake
 ```
-- Creates the solution directory (e.g., `vsxmake2022/`).
-- Open `vsxmake2022/cpp.sln` in **Visual Studio 2022**.
-- **`HistorySearch` is automatically configured as the default Startup Project** (with the unit test target kept as a secondary build target).
-- Header files under `include/` and `include/Gui/` are organized into Visual Studio solution filters.
-- Supports switching between `Debug` and `Release` configurations directly within Visual Studio.
-- Full IntelliSense, code navigation, and F5 interactive debugging work out-of-the-box.
-
-To target a specific Visual Studio version:
-```cmd
-xmake project -k vsxmake -v 2022 -y
-```
-
-#### Debugging in Visual Studio
-1. Open `vsxmake2022/cpp.sln`. `HistorySearch` is already selected as the startup project.
-2. Right-click `HistorySearch` -> **Properties** -> **Debugging**.
-3. Set **Command Arguments** (e.g. `match ..\dataset.csv` or `clean -c ..\patterns.txt`).
-4. Press **F5** to start debugging.
 
 ### Distribution Build (PowerShell)
 To create an optimized release build packaged with `patterns.txt` (runs natively on **Windows** and on **Linux** via `pwsh`):
