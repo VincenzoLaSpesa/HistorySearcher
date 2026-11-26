@@ -1,0 +1,57 @@
+# PowerShell History Cleaner Patterns
+#
+# Define the patterns you want to remove from your PowerShell history file.
+# Each line must start with one of the following prefixes:
+#   s <text>  - Simple text search (matches if <text> is a substring of the command)
+#   f <text>  - Full text search (matches if the command is EXACTLY equal to <text>)
+#   r <regex> - Regular expression match
+#
+# Empty lines and lines starting with '#' are ignored.
+
+# Simple text search (substring match)
+s --api-key
+s --set-upstream origin
+s ag -Q
+s api_key
+s aws_access_key_id
+s aws_secret_access_key
+s busybox md5sum
+s busybox touch
+s busybox wget
+s cd ..
+s cd /
+s explorer
+s gemini --resume
+s git add
+s git blame
+s git checkout
+s git commit
+s git diff
+s git pull
+s git push --set-upstream origin
+s git restore --staged
+s git switch
+s md5sum
+s micro
+s mongodb+srv
+s mysql://
+s nvim
+s password
+s postgresql://
+s secret
+s touch
+s vim
+s vscode\extensions\ms-python.debugpy
+s wget
+
+# Regular expression match
+r (?i)token\s*=\s*
+r ^git push.*--force
+r ^far
+
+# Full text search (exact match)
+f git push origin main --force
+
+f `
+f git fetch
+f git fetch --prune
